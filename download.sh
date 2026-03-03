@@ -1,41 +1,69 @@
 #!/bin/bash
 set -eu -o pipefail
 
-DOWNLOAD_URL=https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V21.zip
+# -----------------------------------------------
+# Configuration
+# -----------------------------------------------
+DOWNLOAD_URL=https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V23.zip
 GENERATE_SIZE=(64 256 512)
 ZIP_FILE_NAME=azure-icons.zip
 TMP_DIR=./tmp
-LIST_FILE=icon-files.csv
+LIST_FILE=${TMP_DIR}/icon-files.csv
 ICON_DIR=./icons
 
-rm -rf ${TMP_DIR}
-mkdir -p ${TMP_DIR}
+# -----------------------------------------------
+# Functions
+# -----------------------------------------------
+check_dependencies() {
+    local deps=(curl unzip inkscape)
+    for cmd in "${deps[@]}"; do
+        if ! command -v "${cmd}" &>/dev/null; then
+            echo "Error: '${cmd}' is not installed." >&2
+            exit 1
+        fi
+    done
+}
 
-# download original icon file
-echo "### download original file"
-curl -s -o ${TMP_DIR}/${ZIP_FILE_NAME} ${DOWNLOAD_URL}
-sh -c "cd ${TMP_DIR}; unzip ${ZIP_FILE_NAME}" > /dev/null
+download_icons() {
+    echo "### Downloading icon archive"
+    curl -fSL -o "${TMP_DIR}/${ZIP_FILE_NAME}" "${DOWNLOAD_URL}"
+    echo "### Extracting archive"
+    unzip -q "${TMP_DIR}/${ZIP_FILE_NAME}" -d "${TMP_DIR}"
+}
 
-# find target SVG files
-echo "### generating list file"
-rm -f ${TMP_DIR}/${LIST_FILE}
-find ./tmp -name \*.svg -print | xargs -i sh -c "echo \`dirname \"{}\" | sed -r \"s/.+Icons\///g\" | sed \"s/ + /+/\" | sed \"s/ /_/g\" \`,\`basename \"{}\" | cut -d- -f4-100 | cut -d. -f1 | sed \"s/-/_/g\" | sed \"s/ //g\"\`,\"{}\"" >> ${TMP_DIR}/${LIST_FILE}
+generate_icon_list() {
+    echo "### Generating icon list"
+    rm -f "${LIST_FILE}"
+    find "${TMP_DIR}" -name "*.svg" | while read -r svg_path; do
+        category=$(dirname "${svg_path}" | sed -r "s/.+Icons\///g" | sed "s/ + /+/" | sed "s/ /_/g")
+        icon_name=$(basename "${svg_path}" | cut -d- -f4-100 | cut -d. -f1 | sed "s/-/_/g" | sed "s/ //g")
+        echo "${category},${icon_name},${svg_path}"
+    done >> "${LIST_FILE}"
+}
 
-# convert SVG to PNG
-for size in "${GENERATE_SIZE[@]}"; do
-    echo "### generating ${size}px icons"
+convert_icons() {
+    for size in "${GENERATE_SIZE[@]}"; do
+        echo "### Generating ${size}px icons"
+        while IFS=, read -r category icon_name svg_path; do
+            local out_dir="${ICON_DIR}/${size}px/${category}"
+            local out_file="${out_dir}/${icon_name}.png"
+            echo "  -> ${out_file}"
+            mkdir -p "${out_dir}"
+            inkscape -w "${size}" "${svg_path}" --export-filename "${out_file}"
+        done < "${LIST_FILE}"
+    done
+}
 
-    while read line
-    do
-        category=$(echo ${line} | cut -d , -f 1)
-        basename=$(echo ${line} | cut -d , -f 2)
-        svgfile=$(echo ${line} | cut -d , -f 3)
-        echo "-> ${ICON_DIR}/${size}px/${category}/${basename}.png"
-        mkdir -p ${ICON_DIR}/${size}px/${category}
-        inkscape -w ${size} "${svgfile}" --export-filename ${ICON_DIR}/${size}px/${category}/${basename}.png
+# -----------------------------------------------
+# Main
+# -----------------------------------------------
+check_dependencies
 
-    done < ${TMP_DIR}/${LIST_FILE}
+rm -rf "${TMP_DIR}"
+mkdir -p "${TMP_DIR}"
 
-done
+download_icons
+generate_icon_list
+convert_icons
 
-# MEMO: zip -r Azure_Public_Service_Icons_V13_PNG.zip icons
+echo "### Done"
