@@ -1,4 +1,4 @@
-# Azure architecture icons V23 (png version)
+# Azure architecture icons V24 (png version)
 
 [日本語版 README はこちら](README-ja.md)
 
@@ -66,6 +66,14 @@ Due to these terms, **this repository does not include or publish the converted 
 See the [official icon terms](https://learn.microsoft.com/en-us/azure/architecture/icons/#icon-terms) for details.
 
 ## Version History
+
+### V24 (July 2026)
+Added 10+ new icons, including:
+- Azure DocumentDB
+- Azure Resiliency
+- AI Gateway
+- Azure DDoS custom policies
+- 10 new/updated Microsoft Foundry icons (Foundry Models, Foundry Projects, Foundry Agent Service)
 
 ### V23 (November 2025)
 Added 13 new icons, including:

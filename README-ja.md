@@ -1,4 +1,4 @@
-# Azure アーキテクチャアイコン V23 (PNG版)
+# Azure アーキテクチャアイコン V24 (PNG版)
 
 [English README is here](README.md)
 
@@ -66,6 +66,14 @@ Microsoft は、アーキテクチャ図、トレーニング資料、ドキュ�
 詳細は[公式のアイコン利用規約](https://learn.microsoft.com/ja-jp/azure/architecture/icons/#icon-terms)をご確認ください。
 
 ## バージョン履歴
+
+### V24 (2026年7月)
+10個以上の新しいアイコンを追加しました。主な追加アイコン：
+- Azure DocumentDB
+- Azure Resiliency
+- AI Gateway
+- Azure DDoS カスタムポリシー
+- Microsoft Foundry 関連の新規/更新アイコン10個（Foundry Models、Foundry Projects、Foundry Agent Service など）
 
 ### V23 (2025年11月)
 13個の新しいアイコンを追加しました。主な追加アイコン：
